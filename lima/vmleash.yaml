@@ -1,0 +1,32 @@
+# Lima VM that hosts vmleash's microVMs. Ubuntu 24.04 with nested
+# virtualization, so /dev/kvm exists and Firecracker runs inside it.
+# Needs Apple M3 or later and macOS 15 or later.
+minimumLimaVersion: 2.0.0
+
+base:
+- template:_images/ubuntu-24.04
+
+vmType: vz
+nestedVirtualization: true
+cpus: 4
+memory: 6GiB
+disk: 40GiB
+
+# Only the vmleash folder is shared with the VM. Repos you run tasks on are
+# copied into it per task, never mounted.
+mounts:
+- location: "~/vmleash"
+  writable: true
+
+containerd:
+  system: false
+  user: false
+
+provision:
+- mode: system
+  script: |
+    #!/bin/bash
+    set -eux
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y python3-venv e2fsprogs squashfs-tools iptables iproute2 curl jq
